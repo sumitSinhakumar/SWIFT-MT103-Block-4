@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Decoding SWIFT MT103 Block 4 (Text Block): The Financial Payload</title>
+  <meta name="description" content="Interactive technical breakdown of SWIFT MT103 Block 4 (Text Block). Inspect every mandatory and optional field, format rule, correspondent routing chain, and real-world financial payload." />
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & RESET (Brand-Neutral Dark FinTech Engineering Theme)
+       ========================================================================== */
+    :root {
+      --bg-base: #090D16;
+      --bg-surface: #0F172A;
+      --bg-surface-elevated: #162036;
+      --bg-code: #060911;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-active: rgba(56, 189, 248, 0.55);
+
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+
+      --accent-cyan: #38BDF8;
+      --accent-cyan-soft: rgba(56, 189, 248, 0.12);
+      --accent-amber: #F59E0B;
+      --accent-amber-soft: rgba(245, 158, 11, 0.14);
+      --accent-emerald: #10B981;
+      --accent-emerald-soft: rgba(16, 185, 129, 0.14);
+      --accent-red: #EF4444;
+      --accent-red-soft: rgba(239, 68, 68, 0.14);
+      --accent-purple: #A78BFA;
+      --accent-purple-soft: rgba(167, 139, 250, 0.14);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-card: 0 12px 32px -8px rgba(0, 0, 0, 0.6);
+      --transition-fast: 160ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 85% 10%, rgba(16, 185, 129, 0.06) 0%, transparent 38%);
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       LAYOUT CONTAINERS
+       ========================================================================== */
+    .container {
+      width: 100%;
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    @media (min-width: 768px) {
+      .container {
+        padding: 0 2rem;
+      }
+    }
+
+    /* ==========================================================================
+       HEADER SECTION
+       ========================================================================== */
+    header.hero {
+      padding: 3rem 0 2.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .series-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      background: var(--accent-cyan-soft);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent-cyan);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 1.1rem;
+    }
+
+    .series-badge .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 8px var(--accent-cyan);
+    }
+
+    h1.hero-title {
+      font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.9rem;
+      background: linear-gradient(135deg, #FFFFFF 0%, #CBD5E1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      max-width: 840px;
+      color: var(--text-secondary);
+      font-size: clamp(0.98rem, 1.4vw, 1.12rem);
+      line-height: 1.65;
+    }
+
+    .hero-subtitle code {
+      font-family: var(--font-mono);
+      background: var(--bg-surface-elevated);
+      color: var(--accent-amber);
+      padding: 0.15rem 0.45rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9em;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 0.45rem 0.9rem;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .stat-pill strong {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       SECTION HEADINGS
+       ========================================================================== */
+    .section {
+      padding: 2.5rem 0;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .section-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .section-desc {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      margin-top: 0.25rem;
+    }
+
+    /* ==========================================================================
+       INTERACTIVE RAW PAYLOAD INSPECTOR (2-COLUMN SPLIT)
+       ========================================================================== */
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      align-items: stretch;
+    }
+
+    @media (min-width: 1024px) {
+      .inspector-grid {
+        grid-template-columns: 1.08fr 0.92fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1.15rem;
+      background: rgba(6, 9, 17, 0.65);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .panel-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .window-dots {
+      display: inline-flex;
+      gap: 6px;
+      margin-right: 0.35rem;
+    }
+
+    .window-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #334155;
+    }
+    .window-dots span:nth-child(1) { background: rgba(239, 68, 68, 0.75); }
+    .window-dots span:nth-child(2) { background: rgba(245, 158, 11, 0.75); }
+    .window-dots span:nth-child(3) { background: rgba(16, 185, 129, 0.75); }
+
+    .btn-copy {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.42rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface-elevated);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .btn-copy:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+      background: var(--accent-cyan-soft);
+    }
+
+    .btn-copy.copied {
+      border-color: var(--accent-emerald);
+      color: var(--accent-emerald);
+      background: var(--accent-emerald-soft);
+    }
+
+    /* Raw SWIFT Payload Block */
+    .raw-code-container {
+      background: var(--bg-code);
+      padding: 1rem 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      flex: 1;
+    }
+
+    .raw-header-line {
+      padding: 0.25rem 0.75rem;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .raw-block {
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border-left: 3px solid transparent;
+      cursor: pointer;
+      transition: background var(--transition-fast), border-color var(--transition-fast);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .raw-block:hover {
+      background: rgba(56, 189, 248, 0.08);
+      border-left-color: rgba(56, 189, 248, 0.5);
+    }
+
+    .raw-block.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-left-color: var(--accent-cyan);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+
+    .syntax-tag {
+      color: var(--accent-amber);
+      font-weight: 700;
+    }
+
+    .syntax-val {
+      color: #E2E8F0;
+    }
+
+    .syntax-sub {
+      color: var(--accent-emerald);
+    }
+
+    /* Inspector Detail Card (Right Side) */
+    .detail-body {
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .detail-top {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .detail-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .detail-tag-pill {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--accent-amber);
+      background: var(--accent-amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 0.3rem 0.8rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .status-m {
+      background: var(--accent-red-soft);
+      color: #FCA5A5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .status-o {
+      background: var(--accent-cyan-soft);
+      color: #7DD3FC;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .detail-field-name {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .detail-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .meta-box {
+      background: var(--bg-code);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.85rem;
+    }
+
+    .meta-box-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .meta-box-val {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      color: var(--accent-cyan);
+      font-weight: 600;
+    }
+
+    .detail-section-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    .detail-raw-box {
+      background: var(--bg-code);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.95rem;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      color: var(--accent-emerald);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .detail-explanation {
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      line-height: 1.65;
+    }
+
+    .sub-components-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.8rem 0.95rem;
+    }
+
+    .sub-comp-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.5rem;
+      font-size: 0.84rem;
+    }
+
+    .sub-comp-key {
+      font-family: var(--font-mono);
+      color: var(--accent-amber);
+      font-weight: 600;
+    }
+
+    .sub-comp-desc {
+      color: var(--text-secondary);
+    }
+
+    .detail-nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border-subtle);
+      gap: 0.75rem;
+    }
+
+    .nav-btn {
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface-elevated);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .nav-btn:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .nav-counter {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       FILTER & SEARCH CONTROLS
+       ========================================================================== */
+    .controls-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.15rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (min-width: 900px) {
+      .controls-bar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .search-wrapper {
+      position: relative;
+      flex: 1;
+      max-width: 420px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.6rem 2.2rem 0.6rem 2.4rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-code);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color var(--transition-fast);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 0.65rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1rem;
+      display: none;
+    }
+
+    .search-clear.visible {
+      display: block;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .filter-btn {
+      padding: 0.5rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-code);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .filter-btn:hover {
+      color: var(--text-primary);
+      border-color: rgba(148, 163, 184, 0.4);
+    }
+
+    .filter-btn.active {
+      background: var(--accent-cyan-soft);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    /* ==========================================================================
+       MASTER 21-ROW FIELD-BY-FIELD BREAKDOWN TABLE
+       ========================================================================== */
+    .table-wrapper {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow-x: auto;
+    }
+
+    table.fields-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      min-width: 880px;
+    }
+
+    table.fields-table th {
+      background: rgba(6, 9, 17, 0.8);
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.95rem 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    table.fields-table td {
+      padding: 0.95rem 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+      font-size: 0.9rem;
+    }
+
+    table.fields-table tbody tr.data-row {
+      cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+
+    table.fields-table tbody tr.data-row:hover {
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    table.fields-table tbody tr.data-row.selected-row {
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .cell-tag {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent-amber);
+      white-space: nowrap;
+    }
+
+    .cell-status {
+      display: inline-block;
+      min-width: 26px;
+      text-align: center;
+      padding: 0.18rem 0.45rem;
+      border-radius: 4px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    .cell-status.m {
+      background: var(--accent-red-soft);
+      color: #FCA5A5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .cell-status.o {
+      background: var(--accent-cyan-soft);
+      color: #7DD3FC;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .cell-name {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .cell-format {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--accent-purple);
+      white-space: nowrap;
+    }
+
+    .cell-val {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--accent-emerald);
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    .cell-desc {
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+
+    .inline-breakdown {
+      margin-top: 0.55rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-code);
+      border-left: 2px solid var(--accent-amber);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .inline-breakdown span code {
+      font-family: var(--font-mono);
+      color: var(--accent-cyan);
+    }
+
+    .empty-state {
+      padding: 3rem 1.5rem;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       KEY ARCHITECTURAL TAKEAWAYS CARDS
+       ========================================================================== */
+    .takeaways-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 768px) {
+      .takeaways-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .takeaway-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.45rem;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .takeaway-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .takeaway-card:nth-child(1) .takeaway-icon {
+      background: var(--accent-red-soft);
+      color: #FCA5A5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .takeaway-card:nth-child(2) .takeaway-icon {
+      background: var(--accent-cyan-soft);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .takeaway-card:nth-child(3) .takeaway-icon {
+      background: var(--accent-emerald-soft);
+      color: var(--accent-emerald);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .takeaway-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .takeaway-text {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .takeaway-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: auto;
+      padding-top: 0.4rem;
+    }
+
+    .mini-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.18rem 0.5rem;
+      border-radius: 4px;
+      background: var(--bg-code);
+      color: var(--accent-amber);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* ==========================================================================
+       FOOTER
+       ========================================================================== */
+    footer.site-footer {
+      margin-top: 2rem;
+      padding: 2rem 0;
+      border-top: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .footer-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       HEADER SECTION
+       ======================================================================== -->
+  <header class="hero">
+    <div class="container">
+      <div class="series-badge">
+        <span class="dot"></span>
+        SWIFT FIN Messaging Architecture &bull; Series Part 4
+      </div>
+      <h1 class="hero-title">Decoding SWIFT MT103 Block 4 (Text Block): The Financial Payload</h1>
+      <p class="hero-subtitle">
+        While Blocks 1, 2, and 3 govern network envelopes, routing direction, and gpi UETR tracking metadata, <strong>Block 4 (Text Block)</strong> carries the core financial settlement instruction. Formatted as tagged lines (<code>:Tag:[Option]Value</code>) and strictly bounded by <code>{4:</code> and <code>-}</code>, it defines exact settlement dates, currencies, FX conversions, correspondent chains, and charge allocations.
+      </p>
+      <div class="hero-stats">
+        <div class="stat-pill"><strong>21</strong>&nbsp;Tags Analyzed</div>
+        <div class="stat-pill"><strong>6</strong>&nbsp;Mandatory Fields (M)</div>
+        <div class="stat-pill"><strong>15</strong>&nbsp;Optional Routing/FX Fields (O)</div>
+        <div class="stat-pill"><strong>Interactive</strong>&nbsp;Two-Way Payload Sync</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ======================================================================
+         INTERACTIVE RAW MT103 BLOCK 4 PAYLOAD INSPECTOR
+         ====================================================================== -->
+    <section class="section" id="inspector-section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Interactive Raw MT103 Block 4 Payload Inspector</h2>
+          <p class="section-desc">Hover or click any tagged line in the raw SWIFT message to inspect its format specification, parsed sub-components, and operational role.</p>
+        </div>
+      </div>
+
+      <div class="inspector-grid">
+        <!-- Left Panel: Interactive Raw Message Terminal -->
+        <div class="panel">
+          <div class="panel-topbar">
+            <div class="panel-label">
+              <div class="window-dots"><span></span><span></span><span></span></div>
+              MT103_BLOCK4_PAYLOAD.FIN
+            </div>
+            <button type="button" class="btn-copy" id="copyBtn" title="Copy raw MT103 Block 4 payload">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <span id="copyBtnText">Copy Raw Payload</span>
+            </button>
+          </div>
+          <div class="raw-code-container" id="rawPayloadContainer" role="listbox" aria-label="SWIFT MT103 Block 4 lines">
+            <div class="raw-header-line">{4:</div>
+            <!-- Populated dynamically via JS for exact 2-way synchronization -->
+          </div>
+        </div>
+
+        <!-- Right Panel: Live Inspector Detail Card -->
+        <div class="panel" aria-live="polite">
+          <div class="panel-topbar">
+            <div class="panel-label">Live Tag Inspector &amp; Sub-Parser</div>
+            <span class="nav-counter" id="inspectorIndexCounter">Field 1 of 21</span>
+          </div>
+          <div class="detail-body" id="inspectorDetailCard">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         MASTER FIELD-BY-FIELD BREAKDOWN TABLE WITH SEARCH & FILTERS
+         ====================================================================== -->
+    <section class="section" id="reference-section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Complete Field-by-Field Reference Breakdown</h2>
+          <p class="section-desc">Click any row below to highlight and inspect its corresponding line in the Raw Payload Inspector above.</p>
+        </div>
+      </div>
+
+      <!-- Search & Filter Controls -->
+      <div class="controls-bar">
+        <div class="search-wrapper">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="searchInput" class="search-input" placeholder="Search tag (:32A:, :50F:), field name, BIC, or description..." aria-label="Filter MT103 Block 4 fields" />
+          <button type="button" id="clearSearchBtn" class="search-clear" title="Clear search">&times;</button>
+        </div>
+
+        <div class="filter-pills" role="group" aria-label="Filter fields by category">
+          <button type="button" class="filter-btn active" data-filter="all">All Fields (21)</button>
+          <button type="button" class="filter-btn" data-filter="mandatory">Mandatory Only (M)</button>
+          <button type="button" class="filter-btn" data-filter="optional">Optional Only (O)</button>
+          <button type="button" class="filter-btn" data-filter="routing">Routing &amp; Correspondent (:51A–:57A)</button>
+          <button type="button" class="filter-btn" data-filter="fx_charges">FX &amp; Charges (:32A, :33B, :36, :71A/F)</button>
+        </div>
+      </div>
+
+      <!-- Responsive Reference Table -->
+      <div class="table-wrapper">
+        <table class="fields-table">
+          <thead>
+            <tr>
+              <th style="width: 85px;">Tag</th>
+              <th style="width: 75px;">Status</th>
+              <th style="width: 210px;">Field Name</th>
+              <th style="width: 165px;">Format Spec</th>
+              <th style="width: 245px;">Real-World Example</th>
+              <th>Technical Purpose &amp; Sub-Structure</th>
+            </tr>
+          </thead>
+          <tbody id="fieldsTableBody">
+            <!-- Populated dynamically via JS -->
+          </tbody>
+        </table>
+        <div id="emptyState" class="empty-state" style="display: none;">
+          No MT103 Block 4 fields match your current search or filter criteria.
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         KEY ARCHITECTURAL TAKEAWAYS
+         ====================================================================== -->
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Key Architectural Takeaways for Payment Engines</h2>
+          <p class="section-desc">Core engineering principles when validating, parsing, and routing MT103 Block 4 financial payloads.</p>
+        </div>
+      </div>
+
+      <div class="takeaways-grid">
+        <article class="takeaway-card">
+          <div class="takeaway-icon">01</div>
+          <h3 class="takeaway-title">Mandatory Validation Gates</h3>
+          <p class="takeaway-text">
+            Core payment processors must strictly validate the presence and syntax of mandatory tags before releasing messages to the SWIFT network. Missing dates, invalid ISO currency codes, or malformed beneficiary identifiers trigger immediate NAK (Negative Acknowledgement) rejections.
+          </p>
+          <div class="takeaway-tags">
+            <span class="mini-tag">:20:</span>
+            <span class="mini-tag">:23B:</span>
+            <span class="mini-tag">:32A:</span>
+            <span class="mini-tag">:50F:</span>
+            <span class="mini-tag">:59:</span>
+            <span class="mini-tag">:71A:</span>
+          </div>
+        </article>
+
+        <article class="takeaway-card">
+          <div class="takeaway-icon">02</div>
+          <h3 class="takeaway-title">Correspondent Banking Chain</h3>
+          <p class="takeaway-text">
+            When the sending and receiving banks lack direct bilateral accounts, tags <code>:53A:</code> through <code>:57A:</code> orchestrate liquidity movement—bridging the Sender's Nostro account and Receiver's Vostro account via intermediary clearing institutions down to the beneficiary's servicing bank.
+          </p>
+          <div class="takeaway-tags">
+            <span class="mini-tag">:53A: Nostro</span>
+            <span class="mini-tag">:54A: Vostro</span>
+            <span class="mini-tag">:56A: Intermediary</span>
+            <span class="mini-tag">:57A: Account With</span>
+          </div>
+        </article>
+
+        <article class="takeaway-card">
+          <div class="takeaway-icon">03</div>
+          <h3 class="takeaway-title">Fee &amp; FX Integrity</h3>
+          <p class="takeaway-text">
+            Cross-currency wires require reconciling the original instructed sum (<code>:33B:</code>) and applied FX rate (<code>:36:</code>) against the settled interbank amount (<code>:32A:</code>), while pairing charge bearer rules (<code>:71A:</code>) with transparent upfront fee deductions (<code>:71F:</code>).
+          </p>
+          <div class="takeaway-tags">
+            <span class="mini-tag">:33B: Instructed</span>
+            <span class="mini-tag">:36: FX Rate</span>
+            <span class="mini-tag">:32A: Settled</span>
+            <span class="mini-tag">:71A/F: Charges</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       FOOTER
+       ======================================================================== -->
+  <footer class="site-footer">
+    <div class="container" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;">
+      <div>SWIFT MT103 Technical Reference &bull; Block 4 (Text Block) Interactive Architecture Guide</div>
+      <div class="footer-legend">
+        <span class="legend-item"><span class="cell-status m">M</span> Mandatory Field</span>
+        <span class="legend-item"><span class="cell-status o">O</span> Optional Field</span>
+        <span>Format Notation: <code>n</code>=digits, <code>a</code>=alpha, <code>c</code>=alphanumeric, <code>x</code>=SWIFT char set, <code>d</code>=decimal comma</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       INTERACTIVE DATA & APPLICATION LOGIC
+       ======================================================================== -->
+  <script>
+    (function () {
+      /**
+       * Complete dataset of all 21 tags in the MT103 Block 4 payload.
+       * Ordered sequentially as transmitted on the wire.
+       */
+      const BLOCK4_FIELDS = [
+        {
+          id: "tag-20",
+          tag: ":20:",
+          status: "M",
+          name: "Sender's Reference",
+          format: "16x",
+          rawLines: [":20:PAY202610049981"],
+          exampleValue: "PAY202610049981",
+          category: ["mandatory"],
+          description: "Unique Transaction Reference Number (TRN) assigned by the sending bank to unambiguously identify the payment instruction across reconciliation and investigation workflows.",
+          subComponents: [
+            { key: "PAY202610049981", desc: "16-character alphanumeric unique reference (must not start/end with '/' or contain '//')." }
+          ]
+        },
+        {
+          id: "tag-23B",
+          tag: ":23B:",
+          status: "M",
+          name: "Bank Operation Code",
+          format: "4c",
+          rawLines: [":23B:CRED"],
+          exampleValue: "CRED",
+          category: ["mandatory"],
+          description: "Defines the fundamental processing type of the customer credit transfer under SWIFT FIN rules.",
+          subComponents: [
+            { key: "CRED", desc: "Standard single customer credit transfer (other valid codes: CRTS, SPAY, SPRI, SSTD)." }
+          ]
+        },
+        {
+          id: "tag-23E",
+          tag: ":23E:",
+          status: "O",
+          name: "Instruction Code",
+          format: "4c[/30x]",
+          rawLines: [":23E:SDVA"],
+          exampleValue: "SDVA",
+          category: ["optional"],
+          description: "Conveys specialized execution instructions to intermediary or receiving institutions regarding settlement urgency or advice methods.",
+          subComponents: [
+            { key: "SDVA", desc: "Same Day Value — instructs banks to execute payment with same-day value date." }
+          ]
+        },
+        {
+          id: "tag-26T",
+          tag: ":26T:",
+          status: "O",
+          name: "Transaction Type Code",
+          format: "3c",
+          rawLines: [":26T:001"],
+          exampleValue: "001",
+          category: ["optional"],
+          description: "Identifies the nature of the underlying commercial or financial transaction for regulatory, balance-of-payments, or local clearing categorization.",
+          subComponents: [
+            { key: "001", desc: "Commercial trade/service payment category code." }
+          ]
+        },
+        {
+          id: "tag-32A",
+          tag: ":32A:",
+          status: "M",
+          name: "Value Date / Currency / Interbank Settled Amount",
+          format: "6n3a15d",
+          rawLines: [":32A:261004USD1000000,00"],
+          exampleValue: "261004USD1000000,00",
+          category: ["mandatory", "fx_charges"],
+          description: "Composite mandatory settlement field specifying the interbank value date, ISO 4217 settlement currency, and exact settled principal amount (using a comma as the decimal separator).",
+          subComponents: [
+            { key: "261004", desc: "Value Date (YYMMDD) -> October 4, 2026" },
+            { key: "USD", desc: "Settlement Currency -> United States Dollar (ISO 4217)" },
+            { key: "1000000,00", desc: "Interbank Settled Amount -> $1,000,000.00" }
+          ]
+        },
+        {
+          id: "tag-33B",
+          tag: ":33B:",
+          status: "O",
+          name: "Currency / Instructed Amount",
+          format: "3a15d",
+          rawLines: [":33B:CAD1350000,00"],
+          exampleValue: "CAD1350000,00",
+          category: ["optional", "fx_charges"],
+          description: "Captures the original currency and amount ordered by the initiating customer prior to foreign exchange conversion into the settlement currency in :32A:.",
+          subComponents: [
+            { key: "CAD", desc: "Original Instructed Currency -> Canadian Dollar" },
+            { key: "1350000,00", desc: "Instructed Amount -> CAD $1,350,000.00" }
+          ]
+        },
+        {
+          id: "tag-36",
+          tag: ":36:",
+          status: "O",
+          name: "Exchange Rate",
+          format: "12d",
+          rawLines: [":36:1,3500"],
+          exampleValue: "1,3500",
+          category: ["optional", "fx_charges"],
+          description: "The foreign exchange rate applied by the sending or ordering institution to convert Field :33B: into Field :32A:.",
+          subComponents: [
+            { key: "1,3500", desc: "Applied FX Rate -> 1.3500 CAD per 1.00 USD (1,350,000.00 / 1.3500 = 1,000,000.00)" }
+          ]
+        },
+        {
+          id: "tag-50F",
+          tag: ":50F:",
+          status: "M",
+          name: "Ordering Customer (Debtor)",
+          format: "35x / 4*35x",
+          rawLines: [
+            ":50F:/10987654321",
+            "1/ACME INDUSTRIAL SUPPLIES LTD",
+            "2/100 KING STREET WEST",
+            "3/CA/TORONTO ON"
+          ],
+          exampleValue: "/10987654321\n1/ACME INDUSTRIAL SUPPLIES LTD\n2/100 KING STREET WEST\n3/CA/TORONTO ON",
+          category: ["mandatory"],
+          description: "Identifies the party initiating the payment using Option F (FATF Travel Rule structured format with numbered line prefixes for AML/KYC compliance).",
+          subComponents: [
+            { key: "/10987654321", desc: "Line 1: Debtor Account Number" },
+            { key: "1/ACME INDUSTRIAL...", desc: "Prefix 1/: Legal Name of Ordering Customer" },
+            { key: "2/100 KING STREET...", desc: "Prefix 2/: Street Address" },
+            { key: "3/CA/TORONTO ON", desc: "Prefix 3/: ISO Country Code (CA) & City/Province" }
+          ]
+        },
+        {
+          id: "tag-51A",
+          tag: ":51A:",
+          status: "O",
+          name: "Sending Institution",
+          format: "[/1!a][/34x] 4!a2!a2!c[3!c]",
+          rawLines: [":51A:ROYCCAT2XXX"],
+          exampleValue: "ROYCCAT2XXX",
+          category: ["optional", "routing"],
+          description: "Identifies the financial institution originating the payment instruction when sent via a service bureau or third-party concentrator.",
+          subComponents: [
+            { key: "ROYCCAT2XXX", desc: "11-character BIC of the originating bank (Royal Bank of Canada)." }
+          ]
+        },
+        {
+          id: "tag-52A",
+          tag: ":52A:",
+          status: "O",
+          name: "Ordering Institution",
+          format: "[/1!a][/34x] 4!a2!a2!c[3!c]",
+          rawLines: [":52A:ROYCCAT2XXX"],
+          exampleValue: "ROYCCAT2XXX",
+          category: ["optional", "routing"],
+          description: "Identifies the account-servicing financial institution of the Ordering Customer (:50F:) when different from the message sender.",
+          subComponents: [
+            { key: "ROYCCAT2XXX", desc: "11-character BIC of the Debtor's servicing bank." }
+          ]
+        },
+        {
+          id: "tag-53A",
+          tag: ":53A:",
+          status: "O",
+          name: "Sender's Correspondent",
+          format: "[/1!a][/34x] 4!a2!a2!c[3!c]",
+          rawLines: [":53A:BOFAUS3NXXX"],
+          exampleValue: "BOFAUS3NXXX",
+          category: ["optional", "routing"],
+          description: "Specifies the correspondent bank where the Sender maintains its Nostro account holding the USD settlement liquidity.",
+          subComponents: [
+            { key: "BOFAUS3NXXX", desc: "Sender's Nostro Correspondent BIC (US clearing institution)." }
+          ]
+        },
+        {
+          id: "tag-54A",
+          tag: ":54A:",
+          status: "O",
+          name: "Receiver's Correspondent",
+          format: "[/1!a][/34x] 4!a2!a2!c[3!c]",
+          rawLines: [":54A:CHASUS33XXX"],
+          exampleValue: "CHASUS33XXX",
+          category: ["optional", "routing"],
+          description: "Specifies the correspondent bank where the Receiver maintains its Vostro/Nostro account to receive the USD settlement cover.",
+          subComponents: [
+            { key: "CHASUS33XXX", desc: "Receiver's Correspondent BIC (US clearing counterparty)." }
+          ]
+        },
+        {
+          id: "tag-56A",
+          tag: ":56A:",
+          status: "O",
+          name: "Intermediary Institution",
+          format: "[/1!a][/34x] 4!a2!a2!c[3!c]",
+          rawLines: [":56A:BNPAFRPPXXX"],
+          exampleValue: "BNPAFRPPXXX",
+          category: ["optional", "routing"],
+          description: "Identifies an intermediate correspondent bank through which the transaction must pass before reaching the Account With Institution (:57A:).",
+          subComponents: [
+            { key: "BNPAFRPPXXX", desc: "Intermediary clearing institution BIC." }
+          ]
+        },
+        {
+          id: "tag-57A",
+          tag: ":57A:",
+          status: "O",
+          name: "Account With Institution",
+          format: "[/1!a][/34x] 4!a2!a2!c[3!c]",
+          rawLines: [":57A:BARCGB22XXX"],
+          exampleValue: "BARCGB22XXX",
+          category: ["optional", "routing"],
+          description: "Identifies the financial institution holding and servicing the ultimate Beneficiary Customer's (:59:) account.",
+          subComponents: [
+            { key: "BARCGB22XXX", desc: "Beneficiary's servicing bank BIC in London, UK." }
+          ]
+        },
+        {
+          id: "tag-59",
+          tag: ":59:",
+          status: "M",
+          name: "Beneficiary Customer (Creditor)",
+          format: "[/34x] 4*35x",
+          rawLines: [
+            ":59:/GB33BUKB20201555555555",
+            "GLOBAL TECH SOLUTIONS UK LTD",
+            "100 BISHOPSGATE",
+            "LONDON EC2N 4AG UK"
+          ],
+          exampleValue: "/GB33BUKB20201555555555\nGLOBAL TECH SOLUTIONS UK LTD\n100 BISHOPSGATE\nLONDON EC2N 4AG UK",
+          category: ["mandatory"],
+          description: "Mandatory field identifying the ultimate recipient of funds, starting with a slash-prefixed IBAN/account number followed by up to 4 lines of name and physical address.",
+          subComponents: [
+            { key: "/GB33BUKB20201555555555", desc: "Creditor IBAN (22-character UK IBAN)" },
+            { key: "GLOBAL TECH SOLUTIONS...", desc: "Beneficiary Legal Entity Name" },
+            { key: "100 BISHOPSGATE / LONDON...", desc: "Beneficiary Street, Postal Code, City & Country" }
+          ]
+        },
+        {
+          id: "tag-70",
+          tag: ":70:",
+          status: "O",
+          name: "Remittance Information",
+          format: "4*35x",
+          rawLines: [
+            ":70:/INV/2026-9081",
+            "CONSULTING SERVICES FOR Q3 2026"
+          ],
+          exampleValue: "/INV/2026-9081\nCONSULTING SERVICES FOR Q3 2026",
+          category: ["optional"],
+          description: "Carries structured or free-text payment purpose details (such as invoice references) passed directly to the beneficiary for accounts receivable reconciliation.",
+          subComponents: [
+            { key: "/INV/2026-9081", desc: "Structured invoice identifier codeword" },
+            { key: "CONSULTING SERVICES...", desc: "Commercial payment narrative" }
+          ]
+        },
+        {
+          id: "tag-71A",
+          tag: ":71A:",
+          status: "M",
+          name: "Details of Charges",
+          format: "3a",
+          rawLines: [":71A:SHA"],
+          exampleValue: "SHA",
+          category: ["mandatory", "fx_charges"],
+          description: "Mandatory 3-letter code specifying which party bears the transaction and correspondent banking charges.",
+          subComponents: [
+            { key: "SHA", desc: "Shared — Ordering customer pays outgoing bank fees; beneficiary pays intermediary/incoming fees." },
+            { key: "OUR / BEN", desc: "Alternatives: OUR (Debtor pays all fees) | BEN (Beneficiary bears all deducted fees)." }
+          ]
+        },
+        {
+          id: "tag-71F",
+          tag: ":71F:",
+          status: "O",
+          name: "Sender's Charges",
+          format: "3a15d",
+          rawLines: [":71F:USD25,00"],
+          exampleValue: "USD25,00",
+          category: ["optional", "fx_charges"],
+          description: "Discloses the currency and exact fee amount already deducted from the payment principal by the sender or preceding correspondent banks.",
+          subComponents: [
+            { key: "USD", desc: "Charge Currency -> USD" },
+            { key: "25,00", desc: "Deducted Fee Amount -> $25.00" }
+          ]
+        },
+        {
+          id: "tag-72",
+          tag: ":72:",
+          status: "O",
+          name: "Sender to Receiver Information",
+          format: "6*35x",
+          rawLines: [
+            ":72:/ACC/TELEPHONIC ADVICE",
+            "/REC/INVOICE CLEARED"
+          ],
+          exampleValue: "/ACC/TELEPHONIC ADVICE\n/REC/INVOICE CLEARED",
+          category: ["optional"],
+          description: "Contains structured codeword instructions or operational notes exchanged strictly between financial institutions (not intended for the end customer).",
+          subComponents: [
+            { key: "/ACC/", desc: "Instructions for Account With Institution" },
+            { key: "/REC/", desc: "Instructions for Receiver bank processing" }
+          ]
+        },
+        {
+          id: "tag-77B",
+          tag: ":77B:",
+          status: "O",
+          name: "Regulatory Reporting",
+          format: "3*35x",
+          rawLines: [":77B:/BENREF/TAX-ID-998877"],
+          exampleValue: "/BENREF/TAX-ID-998877",
+          category: ["optional"],
+          description: "Carries statutory or central bank regulatory reporting codes required by local jurisdiction currency controls.",
+          subComponents: [
+            { key: "/BENREF/TAX-ID-998877", desc: "Beneficiary tax registration reference for statutory reporting." }
+          ]
+        },
+        {
+          id: "tag-end",
+          tag: "-{}",
+          status: "M",
+          name: "Block Delimiter",
+          format: "3c",
+          rawLines: ["-}"],
+          exampleValue: "-}",
+          category: ["mandatory"],
+          description: "Standard SWIFT FIN end-of-text-block boundary marker signaling the termination of Block 4 before Block 5 (Trailers).",
+          subComponents: [
+            { key: "-}", desc: "Mandatory closing sequence matching the opening '{4:' header." }
+          ]
+        }
+      ];
+
+      let activeFieldIndex = 0;
+      let currentFilter = "all";
+      let searchQuery = "";
+
+      const rawContainer = document.getElementById("rawPayloadContainer");
+      const detailCard = document.getElementById("inspectorDetailCard");
+      const indexCounter = document.getElementById("inspectorIndexCounter");
+      const tableBody = document.getElementById("fieldsTableBody");
+      const emptyState = document.getElementById("emptyState");
+      const searchInput = document.getElementById("searchInput");
+      const clearSearchBtn = document.getElementById("clearSearchBtn");
+      const copyBtn = document.getElementById("copyBtn");
+      const copyBtnText = document.getElementById("copyBtnText");
+
+      /**
+       * Escape HTML entities safely
+       */
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      /**
+       * Format raw SWIFT line with subtle syntax highlighting for tag vs value
+       */
+      function formatRawLineHtml(line, tag) {
+        if (line === "-}") {
+          return `<span class="syntax-tag">-}</span>`;
+        }
+        if (line.startsWith(tag)) {
+          const rest = line.slice(tag.length);
+          return `<span class="syntax-tag">${escapeHtml(tag)}</span><span class="syntax-val">${escapeHtml(rest)}</span>`;
+        }
+        return `<span class="syntax-sub">${escapeHtml(line)}</span>`;
+      }
+
+      /**
+       * Render interactive raw payload lines on the left panel
+       */
+      function renderRawPayload() {
+        // Keep opening '{4:' line
+        rawContainer.innerHTML = `<div class="raw-header-line">{4:</div>`;
+
+        BLOCK4_FIELDS.forEach((field, idx) => {
+          const blockEl = document.createElement("div");
+          blockEl.className = "raw-block" + (idx === activeFieldIndex ? " active" : "");
+          blockEl.dataset.index = idx;
+          blockEl.setAttribute("role", "option");
+          blockEl.setAttribute("aria-selected", idx === activeFieldIndex ? "true" : "false");
+          blockEl.tabIndex = 0;
+
+          const linesHtml = field.rawLines
+            .map((line) => formatRawLineHtml(line, field.tag))
+            .join("\n");
+          blockEl.innerHTML = linesHtml;
+
+          // Hover & Click interactivity
+          blockEl.addEventListener("mouseenter", () => selectField(idx, false));
+          blockEl.addEventListener("click", () => selectField(idx, true));
+          blockEl.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              selectField(idx, true);
+            }
+          });
+
+          rawContainer.appendChild(blockEl);
+        });
+      }
+
+      /**
+       * Render right-hand Inspector Detail Card for active field
+       */
+      function renderInspectorDetail() {
+        const field = BLOCK4_FIELDS[activeFieldIndex];
+        indexCounter.textContent = `Field ${activeFieldIndex + 1} of ${BLOCK4_FIELDS.length}`;
+
+        const statusBadge =
+          field.status === "M"
+            ? `<span class="status-badge status-m">Mandatory (M)</span>`
+            : `<span class="status-badge status-o">Optional (O)</span>`;
+
+        const subListHtml = field.subComponents
+          .map(
+            (sub) => `
+            <div class="sub-comp-item">
+              <span class="sub-comp-key">${escapeHtml(sub.key)}</span>
+              <span class="sub-comp-desc">&rarr; ${escapeHtml(sub.desc)}</span>
+            </div>`
+          )
+          .join("");
+
+        detailCard.innerHTML = `
+          <div class="detail-top">
+            <div class="detail-header-row">
+              <span class="detail-tag-pill">${escapeHtml(field.tag)}</span>
+              ${statusBadge}
+            </div>
+
+            <h3 class="detail-field-name">${escapeHtml(field.name)}</h3>
+
+            <div class="detail-meta-grid">
+              <div class="meta-box">
+                <div class="meta-box-label">SWIFT Format Spec</div>
+                <div class="meta-box-val">${escapeHtml(field.format)}</div>
+              </div>
+              <div class="meta-box">
+                <div class="meta-box-label">Sequence Position</div>
+                <div class="meta-box-val">#${activeFieldIndex + 1} in Block 4</div>
+              </div>
+            </div>
+
+            <div>
+              <div class="detail-section-label">Transmitted Wire Value</div>
+              <div class="detail-raw-box">${escapeHtml(field.rawLines.join("\n"))}</div>
+            </div>
+
+            <div>
+              <div class="detail-section-label">Technical Purpose</div>
+              <p class="detail-explanation">${escapeHtml(field.description)}</p>
+            </div>
+
+            <div>
+              <div class="detail-section-label">Parsed Component Breakdown</div>
+              <div class="sub-components-list">${subListHtml}</div>
+            </div>
+          </div>
+
+          <div class="detail-nav-footer">
+            <button type="button" class="nav-btn" id="prevFieldBtn">&larr; Previous Tag</button>
+            <button type="button" class="nav-btn" id="nextFieldBtn">Next Tag &rarr;</button>
+          </div>
+        `;
+
+        document.getElementById("prevFieldBtn").addEventListener("click", () => {
+          const prevIdx = (activeFieldIndex - 1 + BLOCK4_FIELDS.length) % BLOCK4_FIELDS.length;
+          selectField(prevIdx, true);
+        });
+
+        document.getElementById("nextFieldBtn").addEventListener("click", () => {
+          const nextIdx = (activeFieldIndex + 1) % BLOCK4_FIELDS.length;
+          selectField(nextIdx, true);
+        });
+      }
+
+      /**
+       * Synchronize active field highlight across raw payload, inspector, and table
+       */
+      function selectField(idx, scrollIntoView) {
+        activeFieldIndex = idx;
+
+        // Update raw blocks highlight
+        const blocks = rawContainer.querySelectorAll(".raw-block");
+        blocks.forEach((b, i) => {
+          const isActive = i === idx;
+          b.classList.toggle("active", isActive);
+          b.setAttribute("aria-selected", isActive ? "true" : "false");
+          if (isActive && scrollIntoView) {
+            b.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        });
+
+        // Update table row highlight
+        const rows = tableBody.querySelectorAll("tr.data-row");
+        rows.forEach((row) => {
+          const rowIdx = Number(row.dataset.index);
+          row.classList.toggle("selected-row", rowIdx === idx);
+        });
+
+        renderInspectorDetail();
+      }
+
+      /**
+       * Render filtered 21-row master table
+       */
+      function renderTable() {
+        const q = searchQuery.trim().toLowerCase();
+
+        const filtered = BLOCK4_FIELDS.map((field, index) => ({ field, index })).filter(
+          ({ field }) => {
+            // Category filter
+            if (currentFilter !== "all" && !field.category.includes(currentFilter)) {
+              return false;
+            }
+            // Text search filter
+            if (q) {
+              const haystack = [
+                field.tag,
+                field.name,
+                field.format,
+                field.exampleValue,
+                field.description,
+                ...field.subComponents.map((s) => `${s.key} ${s.desc}`)
+              ]
+                .join(" ")
+                .toLowerCase();
+              return haystack.includes(q);
+            }
+            return true;
+          }
+        );
+
+        tableBody.innerHTML = "";
+
+        if (filtered.length === 0) {
+          emptyState.style.display = "block";
+          return;
+        }
+        emptyState.style.display = "none";
+
+        filtered.forEach(({ field, index }) => {
+          const tr = document.createElement("tr");
+          tr.className = "data-row" + (index === activeFieldIndex ? " selected-row" : "");
+          tr.dataset.index = index;
+
+          const statusHtml =
+            field.status === "M"
+              ? `<span class="cell-status m" title="Mandatory">M</span>`
+              : `<span class="cell-status o" title="Optional">O</span>`;
+
+          // Inline rich sub-breakdown for multi-part fields
+          const showInlineBreakdown = field.subComponents.length > 1;
+          const breakdownHtml = showInlineBreakdown
+            ? `<div class="inline-breakdown">
+                ${field.subComponents
+                  .map(
+                    (s) =>
+                      `<span><code>${escapeHtml(s.key)}</code>: ${escapeHtml(s.desc)}</span>`
+                  )
+                  .join("")}
+               </div>`
+            : "";
+
+          tr.innerHTML = `
+            <td class="cell-tag">${escapeHtml(field.tag)}</td>
+            <td>${statusHtml}</td>
+            <td class="cell-name">${escapeHtml(field.name)}</td>
+            <td class="cell-format">${escapeHtml(field.format)}</td>
+            <td class="cell-val">${escapeHtml(field.exampleValue)}</td>
+            <td class="cell-desc">
+              <div>${escapeHtml(field.description)}</div>
+              ${breakdownHtml}
+            </td>
+          `;
+
+          tr.addEventListener("click", () => {
+            selectField(index, true);
+            document
+              .getElementById("inspector-section")
+              .scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+
+          tableBody.appendChild(tr);
+        });
+      }
+
+      /**
+       * Copy raw payload using fallback-safe execCommand for broad browser/iFrame support
+       */
+      copyBtn.addEventListener("click", () => {
+        const fullRawText =
+          "{4:\n" + BLOCK4_FIELDS.map((f) => f.rawLines.join("\n")).join("\n");
+
+        const textarea = document.createElement("textarea");
+        textarea.value = fullRawText;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+
+        try {
+          document.execCommand("copy");
+          copyBtn.classList.add("copied");
+          copyBtnText.textContent = "Copied!";
+          setTimeout(() => {
+            copyBtn.classList.remove("copied");
+            copyBtnText.textContent = "Copy Raw Payload";
+          }, 2000);
+        } catch (err) {
+          copyBtnText.textContent = "Copy Failed";
+        } finally {
+          document.body.removeChild(textarea);
+        }
+      });
+
+      /**
+       * Search input listeners
+       */
+      searchInput.addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        clearSearchBtn.classList.toggle("visible", searchQuery.length > 0);
+        renderTable();
+      });
+
+      clearSearchBtn.addEventListener("click", () => {
+        searchQuery = "";
+        searchInput.value = "";
+        clearSearchBtn.classList.remove("visible");
+        renderTable();
+        searchInput.focus();
+      });
+
+      /**
+       * Filter pill buttons listeners
+       */
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document
+            .querySelectorAll(".filter-btn")
+            .forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentFilter = btn.dataset.filter;
+          renderTable();
+        });
+      });
+
+      // Initial render
+      renderRawPayload();
+      renderInspectorDetail();
+      renderTable();
+    })();
+  </script>
+</body>
+</html>
